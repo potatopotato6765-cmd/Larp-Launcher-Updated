@@ -1,0 +1,24 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          ls -la
+          ZIP=$(find . -maxdepth 3 -iname 'LarpLauncher.zip' | head -n 1)
+          echo "Using: $ZIP"
+          unzip -qo "$ZIP"
+          ls -la
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.10.2" }
+      - run: gradle assembleDebug
+        working-directory: LarpLauncher
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LarpLauncher-apk
+          path: LarpLauncher/app/build/outputs/apk/debug/app-debug.apk
